@@ -23,7 +23,7 @@ and built the system; my project partner wrote the report.
 | `notebooks/02_SoccerNet_Data_Preparation.ipynb` | Data preparation and sequence selection |
 | `notebooks/03B_Automatic_Pitch_Calibration_v2.ipynb` | Automatic pitch calibration, version 2 |
 | `notebooks/05_Football_Vision_Analytics_Studio.ipynb` | Gradio dashboard |
-| `notebooks/06_Test_Bench_Setup.ipynb` | v0.1 test bench: 12 labelled SoccerNet-GSR clips from 6+ matches |
+| `notebooks/06_Test_Bench_Setup.ipynb` | v0.1 test bench: 12 labelled SoccerNet-GSR clips (test + valid splits) from 6+ matches |
 
 Two further notebooks are too large to host on GitHub, so they open in Google Colab:
 
