@@ -25,8 +25,9 @@ and built the system; my project partner wrote the report.
 | `notebooks/05_Football_Vision_Analytics_Studio.ipynb` | Gradio dashboard |
 | `notebooks/06_Test_Bench_Setup.ipynb` | v0.1 test bench: 12 labelled SoccerNet-GSR clips (test + valid splits) from 6+ matches |
 | `notebooks/07_Calibration_Baseline_Scoring.ipynb` | v0.1 calibration baseline: PnLCalib line error (px and m) on the 9 labelled bench clips |
+| `notebooks/08_Calibration_v0.2_Temporal.ipynb` | v0.2 calibration: PnLCalib on every frame, then reject wild frames, fill failures along image motion, and smooth |
 
-Shared code lives in `src/` (for example `src/calibration/scoring.py`, the calibration scorer) and is checked by `tests/`.
+Shared code lives in `src/` and is checked by `tests/`: `src/calibration/scoring.py` (calibration scorer), `src/calibration/temporal.py` (image motion, outlier rejection, gap filling, smoothing) and `src/calibration/pnlcalib.py` (PnLCalib loader with the project's settings).
 
 Two further notebooks are too large to host on GitHub, so they open in Google Colab:
 

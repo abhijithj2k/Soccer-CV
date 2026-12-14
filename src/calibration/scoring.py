@@ -45,6 +45,7 @@ class FrameScore:
     n_points: int = 0
     n_lines: int = 0
     mirrored: bool = False
+    px_worst_line: float = np.nan  # mean pixel error of the frame's worst line
 
 
 def ground_polylines(soccer_pitch) -> dict[str, np.ndarray]:
@@ -127,7 +128,7 @@ def _image_to_ground(H_inv: np.ndarray, uv: np.ndarray) -> np.ndarray:
 
 
 def _score_orientation(P, labels, polylines):
-    px_err, m_err, n_lines = [], [], 0
+    px_err, m_err, n_lines, per_line = [], [], 0, []
     H = P[:, [0, 1, 3]]                          # ground-plane homography (z = 0)
     try:
         H_inv = np.linalg.inv(H)
@@ -138,7 +139,10 @@ def _score_orientation(P, labels, polylines):
         if poly3d is None:                       # goal parts or unknown names
             continue
         n_lines += 1
-        px_err.append(_point_to_polyline(uv, _project(P, poly3d)))
+        e = _point_to_polyline(uv, _project(P, poly3d))
+        px_err.append(e)
+        if np.isfinite(e).any():
+            per_line.append(np.nanmean(e))
         if H_inv is not None:
             ground = _image_to_ground(H_inv, uv)
             m_err.append(_point_to_polyline(ground, poly3d[:, :2]))
@@ -146,7 +150,8 @@ def _score_orientation(P, labels, polylines):
         return None
     px = np.concatenate(px_err)
     m = np.concatenate(m_err) if m_err else np.full_like(px, np.nan)
-    return px, m, n_lines
+    worst = max(per_line) if per_line else np.nan
+    return px, m, n_lines, worst
 
 
 def score_frame(P: np.ndarray | None, labels: dict[str, np.ndarray],
@@ -160,15 +165,15 @@ def score_frame(P: np.ndarray | None, labels: dict[str, np.ndarray],
         res = _score_orientation(Pm, labels, polylines)
         if res is None:
             continue
-        px, m, n_lines = res
+        px, m, n_lines, worst = res
         if not np.isfinite(px).any():
             continue
         mean_px = np.nanmean(px)
         if best is None or mean_px < best[0]:
-            best = (mean_px, px, m, n_lines, mirrored)
+            best = (mean_px, px, m, n_lines, mirrored, worst)
     if best is None:
         return FrameScore(ok=True)               # calibrated, but nothing scorable
-    mean_px, px, m, n_lines, mirrored = best
+    mean_px, px, m, n_lines, mirrored, worst = best
     return FrameScore(
         ok=True,
         px_mean=float(mean_px),
@@ -178,6 +183,7 @@ def score_frame(P: np.ndarray | None, labels: dict[str, np.ndarray],
         n_points=int(np.isfinite(px).sum()),
         n_lines=n_lines,
         mirrored=mirrored,
+        px_worst_line=float(worst),
     )
 
 
@@ -192,11 +198,13 @@ def summarise(scores, thresholds_px=(10.0, 20.0)) -> dict:
     ok = [s for s in scores if s.ok and np.isfinite(s.px_mean)]
     px = np.array([s.px_mean for s in ok])
     m = np.array([s.m_mean for s in ok if np.isfinite(s.m_mean)])
+    worst = np.array([s.px_worst_line for s in ok if np.isfinite(s.px_worst_line)])
     out = {
         "frames": n,
         "completeness_pct": 100.0 * sum(s.ok for s in scores) / n if n else np.nan,
         "median_px_error": float(np.median(px)) if len(px) else np.nan,
         "median_m_error": float(np.median(m)) if len(m) else np.nan,
+        "median_worst_line_px": float(np.median(worst)) if len(worst) else np.nan,
     }
     for t in thresholds_px:
         out[f"acc@{int(t)}px_pct"] = 100.0 * float((px <= t).sum()) / n if n else np.nan
