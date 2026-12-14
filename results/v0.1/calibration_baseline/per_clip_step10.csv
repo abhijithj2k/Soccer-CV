@@ -1,0 +1,10 @@
+group,match,view,frames,completeness_pct,median_px_error,median_m_error,acc@10px_pct,acc@20px_pct,sec_per_frame
+SNGS-021,2,easy (many lines),75,100.0,3.17,0.29,94.67,98.67,1.71
+SNGS-037,2,hard (few lines),75,88.0,4.57,0.31,72.0,81.33,1.82
+SNGS-054,3,medium,75,97.33,3.67,0.18,90.67,96.0,1.74
+SNGS-095,5,medium,75,100.0,2.95,0.3,98.67,100.0,1.75
+SNGS-120,7,easy (many lines),75,100.0,3.53,0.38,80.0,89.33,0.8
+SNGS-122,7,medium,75,85.33,4.35,0.33,72.0,76.0,1.72
+SNGS-143,8,hard (few lines),75,62.67,5.25,0.28,54.67,62.67,1.7
+SNGS-191,11,hard (few lines),75,96.0,4.13,0.18,96.0,96.0,1.67
+SNGS-197,11,easy (many lines),75,100.0,5.84,0.33,88.0,96.0,1.76

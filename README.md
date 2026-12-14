@@ -49,6 +49,19 @@ observations, 25 identities, IoU threshold 0.5).
 Team identification: 93.8% track-level and 92.2% sample-level accuracy (leave-one-group-out
 cross-validation by track).
 
+## Calibration baseline (v0.1)
+
+PnLCalib with its published weights, run per frame with Notebook 3B's settings on 9 labelled SoccerNet-GSR
+clips from 6 matches (every 10th frame, 675 frames). Line error is measured against the hand-labelled
+pitch lines at 1920x1080 (`src/calibration/scoring.py`).
+
+| Frames calibrated | Median error | Median error on pitch | Frames within 10 px | Frames within 20 px | Speed |
+|---|---|---|---|---|---|
+| 92.1% | 4.05 px | 0.28 m | 83.0% | 88.4% | 1.6 s/frame (T4 GPU) |
+
+Failures come in long runs on midfield views with few visible lines; a few frames are badly wrong
+(over 100 px). Details: `results/v0.1/calibration_baseline/`.
+
 ## Limitations
 
 - Tracking is evaluated on one sequence and 101 frames.
