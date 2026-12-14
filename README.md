@@ -23,6 +23,11 @@ and built the system; my project partner wrote the report.
 | `notebooks/02_SoccerNet_Data_Preparation.ipynb` | Data preparation and sequence selection |
 | `notebooks/03B_Automatic_Pitch_Calibration_v2.ipynb` | Automatic pitch calibration, version 2 |
 | `notebooks/05_Football_Vision_Analytics_Studio.ipynb` | Gradio dashboard |
+| `notebooks/06_Test_Bench_Setup.ipynb` | v0.1 test bench: 12 labelled SoccerNet-GSR clips (test + valid splits) from 6+ matches |
+| `notebooks/07_Calibration_Baseline_Scoring.ipynb` | v0.1 calibration baseline: PnLCalib line error (px and m) on the 9 labelled bench clips |
+| `notebooks/08_Calibration_v0.2_Temporal.ipynb` | v0.2 calibration: PnLCalib on every frame, then reject wild frames, fill failures along image motion, and smooth |
+
+Shared code lives in `src/` and is checked by `tests/`: `src/calibration/scoring.py` (calibration scorer), `src/calibration/temporal.py` (image motion, outlier rejection, gap filling, smoothing) and `src/calibration/pnlcalib.py` (PnLCalib loader with the project's settings).
 
 Two further notebooks are too large to host on GitHub, so they open in Google Colab:
 
@@ -44,6 +49,19 @@ observations, 25 identities, IoU threshold 0.5).
 
 Team identification: 93.8% track-level and 92.2% sample-level accuracy (leave-one-group-out
 cross-validation by track).
+
+## Calibration baseline (v0.1)
+
+PnLCalib with its published weights, run per frame with Notebook 3B's settings on 9 labelled SoccerNet-GSR
+clips from 6 matches (every 10th frame, 675 frames). Line error is measured against the hand-labelled
+pitch lines at 1920x1080 (`src/calibration/scoring.py`).
+
+| Frames calibrated | Median error | Median error on pitch | Frames within 10 px | Frames within 20 px | Speed |
+|---|---|---|---|---|---|
+| 92.1% | 4.05 px | 0.28 m | 83.0% | 88.4% | 1.6 s/frame (T4 GPU) |
+
+Failures come in long runs on midfield views with few visible lines; a few frames are badly wrong
+(over 100 px). Details: `results/v0.1/calibration_baseline/`.
 
 ## Limitations
 
